@@ -43,6 +43,9 @@ local Stimmformation = class("Stimmformation", "HudElementBase")
 
 function Stimmformation:init(parent, draw_layer, start_scale)
   Stimmformation.super.init(self, parent, draw_layer, start_scale, definitions)
+  self._ui_throttle_exempt = true
+  self._custom_placed = mod.customHudPlaced()
+  self._customizing = mod.customHudCustomizing()
 end
 
 function Stimmformation:update(dt, t, ui_renderer, ...)
@@ -50,6 +53,14 @@ function Stimmformation:update(dt, t, ui_renderer, ...)
   local pivot = mod.stimmPivot
   local widget = self._widgets_by_name.stimmformation
   local info = ""
+
+  local customizing = mod.customHudCustomizing()
+  if self._customizing ~= customizing then
+    self._customizing = customizing
+    if not customizing then
+      self._custom_placed = mod.customHudPlaced()
+    end
+  end
 
   if element and pivot and not mod.in_hub() then
     info = mod:getStimmfo()
@@ -79,18 +90,20 @@ function Stimmformation:update(dt, t, ui_renderer, ...)
     self._last_measured = info
   end
 
-  local pivot_position = pivot.position
-  local x = pivot_position[1] - 50
-  local y = pivot_position[2] + (element._height_offset or 0)
+  if not self._custom_placed then
+    local pivot_position = pivot.position
+    local x = pivot_position[1] - 50
+    local y = pivot_position[2] + (element._height_offset or 0)
 
-  if wielded then
-    x = x - 40
-    y = y - 5
-  else
-    y = y + 10
+    if wielded then
+      x = x - 40
+      y = y - 5
+    else
+      y = y + 10
+    end
+
+    self:set_scenegraph_position("stimmformation", x, y, 0, pivot.horizontal_alignment, pivot.vertical_alignment)
   end
-
-  self:set_scenegraph_position("stimmformation", x, y, 0, pivot.horizontal_alignment, pivot.vertical_alignment)
 
   widget.content.text_value = info
   Stimmformation.super.update(self, dt, t, ui_renderer, ...)

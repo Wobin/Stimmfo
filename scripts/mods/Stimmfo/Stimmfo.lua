@@ -1,7 +1,7 @@
 --[[
   Name: Stimmfo
   Author: Wobin
-  Date: 25/08/2026
+  Date: 10/12/2026
   Repository: https://github.com/Wobin/Stimmfo
 ]]--
 
@@ -158,7 +158,7 @@ mod.getStimmfo = function(self)
   if self.stimmName == "syringe_broker_pocketable" then
     infoString = self:getBrokerMix(local_player)
   elseif self.stimmName == "syringe_corruption_pocketable" then
-    infoString = "[+25% "..self:localize("health_or_one_segment") .."]"
+    infoString = "[+50% "..self:localize("health_or_one_segment") .."]"
   elseif self.stimmName == "syringe_ability_boost_pocketable" then
     infoString = "[+300% " .. self:localize("ability_cooldown").."]"
   elseif self.stimmName == "syringe_power_boost_pocketable" then
@@ -204,6 +204,27 @@ mod.getStimmfo = function(self)
   self._cached_profile = prof
   self._cached_info = infoString
   return infoString
+end
+
+local CUSTOM_HUD_NODE = "Stimmformation|stimmformation"
+
+mod.customHudPlaced = function()
+  local custom_hud = get_mod("custom_hud")
+  if not custom_hud or not custom_hud:is_enabled() then return false end
+
+  local saved = custom_hud:get("saved_node_settings")
+  local node = type(saved) == "table" and saved[CUSTOM_HUD_NODE]
+  if type(node) ~= "table" or node.x == nil or node.y == nil then return false end
+
+  local default = type(node.default_settings) == "table" and node.default_settings.position
+  if type(default) ~= "table" then return true end
+
+  return node.x ~= default[1] or node.y ~= default[2]
+end
+
+mod.customHudCustomizing = function()
+  local custom_hud = get_mod("custom_hud")
+  return custom_hud and custom_hud.is_customizing == true or false
 end
 
 mod.on_game_state_changed = function(status, state_name)
